@@ -9,6 +9,7 @@ import {
 import Form from '~/vue/lib/Form'
 import ValidationError from '~/error/ValidationError'
 import Errors from '~/lib/Errors'
+import { useCallbacksFormValidation } from '~/validation/useCallbacksFormValidation'
 
 type TestData = {
     name: string
@@ -153,5 +154,23 @@ describe('Validation', () => {
         form.validate()
 
         expect(form.errors.get('name')).toContain('Too short')
+    })
+
+    it('checks errors of a rule named after no field', () => {
+        const form = new Form(
+            { password: 'a', repeat: 'b' },
+            useCallbacksFormValidation({
+                passwordsMatch: (_value, _field, data) => (data.password === data.repeat ? undefined : 'Passwords differ'),
+            }),
+        )
+
+        form.validate()
+
+        expect(form.errors.has('passwordsMatch')).toBe(true)
+
+        form.data.repeat = 'a'
+        form.validate()
+
+        expect(form.errors.has('passwordsMatch')).toBe(false)
     })
 })

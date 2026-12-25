@@ -1,6 +1,7 @@
 export type AnyObject = Record<string, any>
 
-export type PropsPathSimple<TObject extends AnyObject> = Extract<keyof TObject, string> | string
+// `string & {}` allows any path and still lets the editor suggest the keys
+export type PropsPathSimple<TObject extends AnyObject> = Extract<keyof TObject, string> | (string & {})
 
 type PropAt<T, Key extends string> =
     Key extends keyof T

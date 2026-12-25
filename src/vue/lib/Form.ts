@@ -1,7 +1,7 @@
 import ValidationError from '~/error/ValidationError'
 import Errors from '~/lib/Errors'
 import { isEqual, updateProps } from '~/helpers/object'
-import type { AnyObject } from '~/types/utils'
+import type { AnyObject, PropsPathSimple } from '~/types/utils'
 import { getObjectProp } from '~/utils/object'
 import { isRecordableErrorsObject } from '~/utils/validation'
 import {
@@ -59,7 +59,7 @@ export default class Form<
     declare public data: TData
     declare public initialData: TData
 
-    public errors: Errors<Extract<keyof TData, string>> = reactive(new Errors<Extract<keyof TData, string>>()) as Errors<Extract<keyof TData, string>>
+    public errors: Errors<PropsPathSimple<TData>> = reactive(new Errors<PropsPathSimple<TData>>()) as Errors<PropsPathSimple<TData>>
 
     public loading: Ref<boolean> = ref(false)
     public sent: Ref<boolean> = ref(false)
