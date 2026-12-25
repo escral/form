@@ -10,7 +10,6 @@
     "exports": {
         ".": "./dist/index.js",
         "./vue": "./dist/vue/index.js",
-        "./zod": "./dist/zod/index.js",
         "./package.json": "./package.json"
     },
     "author": "Alexander Topalo <topaloalexander@gmail.com>",
