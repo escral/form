@@ -173,4 +173,28 @@ describe('Validation', () => {
 
         expect(form.errors.has('passwordsMatch')).toBe(false)
     })
+
+    it('refuses async validation instead of submitting unchecked data', async () => {
+        const form = new Form({ name: '' }, async () => {
+            throw new ValidationError(new Errors({ name: 'Taken' }))
+        })
+        const resolver = vi.fn()
+
+        expect(() => form.validate()).toThrow('does not support async validation')
+        expect(() => form.validateField('name')).toThrow('does not support async validation')
+        await expect(form.useSubmit(resolver)()).rejects.toThrow('does not support async validation')
+
+        expect(resolver).not.toHaveBeenCalled()
+        expect(form.loading.value).toBe(false)
+    })
+
+    it('shows errors the server returns on submit', async () => {
+        const form = new Form({ email: 'a@b.c' })
+
+        await form.useSubmit(() => {
+            throw Object.assign(new Error('Invalid'), { data: { errors: { email: ['Taken'] } } })
+        }, { silent: true })()
+
+        expect(form.errors.get('email')).toEqual(['Taken'])
+    })
 })
