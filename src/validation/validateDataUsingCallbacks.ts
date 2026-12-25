@@ -15,7 +15,7 @@ export function validateDataUsingCallbacks<T>(data: unknown, validationRulesSet:
         throw new Error('Validation data must be an object')
     }
 
-    const fields = Object.keys(data)
+    const fields = Object.keys(validationRulesSet)
 
     let cleared = false
 
@@ -47,22 +47,16 @@ function getFieldValidationErrors(
     data: any,
     validationRulesSet: ValidationRulesSet,
     field: string,
-    value?: any,
+    value: any,
     path: string[] = [],
     calculatedErrors = new Errors(),
 ): Errors {
-    value ??= data[field]
-
     const currentRules = validationRulesSet[field]
 
     if (isNestedRules(currentRules)) {
         // It is nested rules
         for (const nestedField in currentRules) {
-            if (!value || !(nestedField in value)) {
-                continue
-            }
-
-            const errors = getFieldValidationErrors(data, currentRules, nestedField, value[nestedField], [...path, field], calculatedErrors)
+            const errors = getFieldValidationErrors(data, currentRules, nestedField, value?.[nestedField], [...path, field], calculatedErrors)
 
             calculatedErrors.add(errors.all())
         }
@@ -109,6 +103,11 @@ function getFieldValidationErrors(
         }
 
         calculatedErrors.add(tErrors)
+
+        // Later rules expect a value to look at
+        if (value === undefined) {
+            break
+        }
     }
 
     return calculatedErrors

@@ -95,4 +95,60 @@ describe('validateDataUsingCallbacks', () => {
             expect((error as ValidationError).errors.has('users.1.name')).toBe(false)
         }
     })
+
+    describe('fields the data does not have', () => {
+        const required = (value: any) => (value ? undefined : 'Required')
+
+        const getErrors = (data: unknown, rules: ValidationRulesSet) => {
+            try {
+                validateDataUsingCallbacks(data, rules)
+            } catch (error: unknown) {
+                if (error instanceof ValidationError) {
+                    return error.errors.all()
+                }
+
+                throw error
+            }
+        }
+
+        it('runs the rules of a missing field', () => {
+            expect(getErrors({}, { name: required })).toEqual({ name: ['Required'] })
+        })
+
+        it('runs nested rules when the field or its parent is missing', () => {
+            const rules = { user: { name: required } }
+
+            expect(getErrors({ user: {} }, rules)).toEqual({ 'user.name': ['Required'] })
+            expect(getErrors({ user: null }, rules)).toEqual({ 'user.name': ['Required'] })
+            expect(getErrors({}, rules)).toEqual({ 'user.name': ['Required'] })
+        })
+
+        it('stops at the first error of a missing field', () => {
+            const rules = {
+                name: [required, (value: any) => (value.length < 3 ? 'Too short' : undefined)],
+            }
+
+            expect(getErrors({}, rules)).toEqual({ name: ['Required'] })
+            expect(getErrors({ name: '' }, rules)).toEqual({ name: ['Required', 'Too short'] })
+        })
+
+        it('runs a rule named after no field', () => {
+            const rules: ValidationRulesSet = {
+                passwordsMatch: (_value, _field, data) => (data.password === data.repeat ? undefined : 'Passwords differ'),
+            }
+
+            expect(getErrors({ password: 'a', repeat: 'b' }, rules)).toEqual({ passwordsMatch: ['Passwords differ'] })
+            expect(getErrors({ password: 'a', repeat: 'a' }, rules)).toBeUndefined()
+        })
+
+        it('does not take an empty nested value from the root field of the same name', () => {
+            const rules = { user: { name: required } }
+
+            expect(getErrors({ name: 'John', user: { name: null } }, rules)).toEqual({ 'user.name': ['Required'] })
+        })
+
+        it('ignores data fields without rules', () => {
+            expect(getErrors({ name: 'John', age: 5 }, { name: required })).toBeUndefined()
+        })
+    })
 })
