@@ -8,7 +8,7 @@ import { zodErrorToFormErrors } from '~/zod/zodErrorToFormErrors'
  *
  * @throws ValidationError
  */
-export async function validateDataUsingZodAsync<T>(data: unknown, schema: z.ZodTypeAny<T>, message?: string): Promise<T> {
+export async function validateDataUsingZodAsync<T>(data: unknown, schema: z.ZodType<T>, message?: string): Promise<T> {
     const {
         success,
         error,

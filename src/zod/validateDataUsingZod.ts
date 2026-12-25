@@ -5,7 +5,7 @@ import { zodErrorToFormErrors } from '~/zod/zodErrorToFormErrors'
 /**
  * @throws ValidationError
  */
-export function validateDataUsingZod<T>(data: unknown, schema: z.ZodTypeAny<T>, message?: string): T {
+export function validateDataUsingZod<T>(data: unknown, schema: z.ZodType<T>, message?: string): T {
     const {
         success,
         error,
