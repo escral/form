@@ -1,7 +1,6 @@
 import ValidationError from '~/error/ValidationError'
-import type { ValidationRulesSet } from '~/types/validation'
+import type { ValidationMessage, ValidationRule, ValidationRulesSet } from '~/types/validation'
 import Errors from '~/lib/Errors'
-import { isNestedRules, isSimpleRules, normalizeValidationMessage } from '~/validation/utils'
 import { getObjectProp } from '~/utils/object'
 import { templateString, toHumanPhrase } from '~/helpers/string'
 
@@ -9,32 +8,13 @@ import { templateString, toHumanPhrase } from '~/helpers/string'
  * @throws ValidationError
  */
 export function validateDataUsingCallbacks<T>(data: unknown, validationRulesSet: ValidationRulesSet, message?: string): T {
-    const errors = new Errors()
-
     if (typeof data !== 'object' || data === null) {
         throw new Error('Validation data must be an object')
     }
 
-    const fields = Object.keys(validationRulesSet)
+    const errors = new Errors()
 
-    let cleared = false
-
-    for (const field of fields) {
-        const calculatedErrors = getFieldValidationErrors(data, validationRulesSet, field, (data as any)[field])
-
-        if (calculatedErrors.any()) {
-            if (!cleared) {
-                errors.clear()
-                cleared = true
-            }
-
-            errors.add(calculatedErrors.all())
-        }
-    }
-
-    if (!cleared) {
-        errors.clear()
-    }
+    collectErrors(data, validationRulesSet, data, [], errors)
 
     if (errors.any()) {
         throw new ValidationError(errors, message)
@@ -43,72 +23,52 @@ export function validateDataUsingCallbacks<T>(data: unknown, validationRulesSet:
     return data as T
 }
 
-function getFieldValidationErrors(
-    data: any,
-    validationRulesSet: ValidationRulesSet,
-    field: string,
+function collectErrors(
+    data: object,
+    rules: ValidationRulesSet[string] | ReturnType<ValidationRule>,
     value: any,
-    path: string[] = [],
-    calculatedErrors = new Errors(),
-): Errors {
-    const currentRules = validationRulesSet[field]
-
-    if (isNestedRules(currentRules)) {
-        // It is nested rules
-        for (const nestedField in currentRules) {
-            const errors = getFieldValidationErrors(data, currentRules, nestedField, value?.[nestedField], [...path, field], calculatedErrors)
-
-            calculatedErrors.add(errors.all())
-        }
-    }
-
-    if (currentRules && !isSimpleRules(currentRules)) {
-        return calculatedErrors
-    }
-
-    let rules = currentRules
-
+    path: string[],
+    errors: Errors,
+): void {
     if (!rules) {
-        return calculatedErrors
+        return
     }
 
-    rules = Array.isArray(rules) ? rules : [rules]
+    const field = path.at(-1) ?? ''
+    const fullPath = path.join('.')
 
-    for (const handler of rules) {
-        const errors = handler(value, field, getObjectProp(data, path) ?? data)
-
-        if (!errors) {
-            continue
+    if (isMessages(rules)) {
+        for (const message of [rules].flat()) {
+            errors.add({ [fullPath]: templateString(message, { field: toHumanPhrase(field) }) })
         }
 
-        if (typeof errors === 'object') {
-            for (const nfield in errors) {
-                getFieldValidationErrors(data, errors as unknown as ValidationRulesSet, nfield, value[nfield], [...path, field], calculatedErrors)
-            }
+        return
+    }
 
-            continue
-        }
+    if (isCallbacks(rules)) {
+        const parent = getObjectProp(data, path.slice(0, -1)) ?? data
 
-        const tErrors = normalizeValidationMessage(errors, [...path, field].join('.'))
+        for (const rule of [rules].flat()) {
+            collectErrors(data, rule(value, field, parent), value, path, errors)
 
-        // Apply template to errors
-        for (const field in tErrors) {
-            const lastField = field.split('.').pop() ?? field
-
-            for (const i in tErrors[field]) {
-                tErrors[field][i] = templateString(tErrors[field][i], {
-                    field: toHumanPhrase(lastField),
-                })
+            // The next rules expect a value
+            if (value === undefined && errors.has(fullPath)) {
+                return
             }
         }
 
-        calculatedErrors.add(tErrors)
-
-        // Later rules expect a value to look at
-        if (value === undefined) {
-            break
-        }
+        return
     }
 
-    return calculatedErrors
+    for (const [key, nestedRules] of Object.entries(rules)) {
+        collectErrors(data, nestedRules, value?.[key], [...path, key], errors)
+    }
+}
+
+function isMessages(rules: unknown): rules is string | string[] {
+    return [rules].flat().every(rule => typeof rule === 'string')
+}
+
+function isCallbacks(rules: ValidationRulesSet[string] | ValidationMessage): rules is ValidationRule | ValidationRule[] {
+    return [rules].flat().every(rule => typeof rule === 'function')
 }

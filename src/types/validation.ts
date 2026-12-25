@@ -1,4 +1,6 @@
-export type ValidationMessage = string | string[] | Record<string, string | string[]>
+export type ValidationMessage = string | ValidationMessage[] | {
+    [field: string]: ValidationMessage | ValidationRule | ValidationRule[]
+}
 
 export type ValidationRule = {
     (value: any, field: string, form: Record<string, any>): ValidationMessage | null | undefined | void
