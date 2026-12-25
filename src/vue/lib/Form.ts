@@ -153,6 +153,8 @@ export default class Form<
         field: string,
     ): boolean {
         if (!this.validationFn) {
+            this.errors.clear(field)
+
             return true
         }
 
@@ -184,6 +186,8 @@ export default class Form<
      */
     public validate(): TValidatedData | Errors {
         if (!this.validationFn) {
+            this.errors.clear()
+
             return this.data as unknown as TValidatedData
         }
 
@@ -219,6 +223,8 @@ export default class Form<
             let validatedData: TValidatedData = this.data as unknown as TValidatedData
 
             if ((options.validate ?? true)) {
+                const shownErrors = { ...this.errors.all() }
+
                 const validationResult = this.validate()
 
                 const onAfterValidateResult = options.onAfterValidate?.()
@@ -230,11 +236,15 @@ export default class Form<
                 if (!(validationResult instanceof Errors)) {
                     validatedData = validationResult
                 }
+
+                // Kept until the response, otherwise an error the server repeats would blink
+                this.errors.record(shownErrors)
             }
 
             try {
                 await resolver(validatedData)
 
+                this.errors.clear()
                 this.error.value = undefined
                 this.sent.value = true
 
@@ -250,6 +260,7 @@ export default class Form<
                     this.errors.record(parsedError.errors.all())
                     this.error.value = parsedError
                 } else {
+                    this.errors.clear()
                     this.error.value = e
                 }
 

@@ -6,7 +6,14 @@ import {
     beforeEach,
 } from 'vitest'
 
-import { computed, isReactive, reactive, ref } from 'vue'
+import {
+    computed,
+    isReactive,
+    nextTick,
+    reactive,
+    ref,
+    watch,
+} from 'vue'
 import Form from '~/vue/lib/Form'
 import ValidationError from '~/error/ValidationError'
 import Errors from '~/lib/Errors'
@@ -192,6 +199,26 @@ describe('Validation', () => {
         expect(form.errors.get('email')).toEqual(['Taken'])
     })
 
+    it('can be submitted again after a server error without a validator', async () => {
+        const form = new Form({ email: 'taken', name: '' })
+        const submit = form.useSubmit(({ email }: any) => {
+            if (email === 'taken') {
+                throw new ValidationError(new Errors({ email: 'Taken', name: 'Required' }))
+            }
+        }, { silent: true })
+
+        await submit()
+        form.data.email = 'free'
+
+        expect(form.validateField('email')).toBe(true)
+        expect(form.errors.all()).toEqual({ name: ['Required'] })
+
+        await submit()
+
+        expect(form.errors.any()).toBe(false)
+        expect(form.sent.value).toBe(true)
+    })
+
     it('validates a field together with the fields inside it', () => {
         const required = (value: any) => (value ? undefined : 'Required')
 
@@ -319,5 +346,53 @@ describe('hasChanges', () => {
 
         form.updateInitialData()
         expect(hasChanges.value).toBe(false)
+    })
+})
+
+describe('errors of the previous submit', () => {
+    const taken = () => new ValidationError(new Errors({ email: 'Taken' }))
+    const validators = {
+        'with a validator': useCallbacksFormValidation({ email: value => (value ? undefined : 'Required') }),
+        'without a validator': undefined,
+    }
+
+    describe.each(Object.entries(validators))('%s', (_name, validator) => {
+        it('do not blink when the server repeats them', async () => {
+            const form = new Form({ email: 'a@b.c' }, validator)
+            const submit = form.useSubmit(async () => {
+                await nextTick()
+                throw taken()
+            }, { silent: true })
+
+            await submit()
+
+            const shown: (string | undefined)[] = []
+            watch(() => form.errors.first('email'), error => shown.push(error))
+
+            await submit()
+            await nextTick()
+
+            expect(shown).toEqual([])
+            expect(form.errors.get('email')).toEqual(['Taken'])
+        })
+
+        it('go away when the submit succeeds or fails for another reason', async () => {
+            const form = new Form({ email: 'a@b.c' }, validator)
+            const resolver = vi.fn().mockRejectedValueOnce(taken())
+            const submit = form.useSubmit(resolver, { silent: true })
+
+            await submit()
+            await submit()
+
+            expect(form.errors.any()).toBe(false)
+            expect(form.sent.value).toBe(true)
+
+            resolver.mockRejectedValueOnce(taken()).mockRejectedValueOnce(new Error('No connection'))
+            await submit()
+            await submit()
+
+            expect(form.errors.any()).toBe(false)
+            expect(form.error.value).toEqual(new Error('No connection'))
+        })
     })
 })
