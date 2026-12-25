@@ -36,7 +36,7 @@ export function setProp<T extends AnyObject>(item: T, path: string | string[], v
         // @ts-ignore
         item[key] = value
     } else {
-        if (typeof item[key] !== 'object') {
+        if (typeof item[key] !== 'object' || item[key] === null) {
             // @ts-ignore
             item[key] = {}
         }
@@ -45,6 +45,23 @@ export function setProp<T extends AnyObject>(item: T, path: string | string[], v
     }
 }
 
-export function isEqual<T extends AnyObject>(a: T, b: T): boolean {
-    return JSON.stringify(a) === JSON.stringify(b)
+export function isEqual(a: unknown, b: unknown): boolean {
+    if (Object.is(a, b)) {
+        return true
+    }
+
+    if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b) || a instanceof Blob || b instanceof Blob) {
+        return false
+    }
+
+    if (a instanceof Date || b instanceof Date) {
+        return a instanceof Date && b instanceof Date && Object.is(a.getTime(), b.getTime())
+    }
+
+    return Object.keys(a).every(key => isEqual(a[key], b[key]))
+        && Object.keys(b).every(key => key in a || b[key] === undefined)
+}
+
+function isObject(value: unknown): value is AnyObject {
+    return typeof value === 'object' && value !== null
 }

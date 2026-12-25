@@ -14,6 +14,11 @@ export function cloneRaw<T>(value: T): T {
         return Object.fromEntries(Object.entries(raw).map(([key, item]) => [key, cloneRaw(item)])) as T
     }
 
+    // Files are immutable, and the same reference lets `hasChanges` compare them
+    if (raw instanceof Blob) {
+        return raw as T
+    }
+
     return structuredClone(raw) as T
 }
 

@@ -61,4 +61,12 @@ describe('FormField', () => {
         field.value = 'Jane Doe'
         expect(form.data.user.name).toBe('Jane Doe')
     })
+
+    it('creates the parent object when it is empty', () => {
+        const emptyForm = new Form<{ user: { name: string } | null }>({ user: null })
+
+        new FormField(emptyForm, 'user.name').value = 'Jane'
+
+        expect(emptyForm.data).toEqual({ user: { name: 'Jane' } })
+    })
 })

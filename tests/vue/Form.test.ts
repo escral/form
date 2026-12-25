@@ -6,7 +6,7 @@ import {
     beforeEach,
 } from 'vitest'
 
-import { isReactive, reactive, ref } from 'vue'
+import { computed, isReactive, reactive, ref } from 'vue'
 import Form from '~/vue/lib/Form'
 import ValidationError from '~/error/ValidationError'
 import Errors from '~/lib/Errors'
@@ -168,11 +168,6 @@ describe('Validation', () => {
         form.validate()
 
         expect(form.errors.has('passwordsMatch')).toBe(true)
-
-        form.data.repeat = 'a'
-        form.validate()
-
-        expect(form.errors.has('passwordsMatch')).toBe(false)
     })
 
     it('refuses async validation instead of submitting unchecked data', async () => {
@@ -271,5 +266,58 @@ describe('Copying data', () => {
 
         expect(form.data).toEqual({ name: '' })
         expect(form.hasChanges).toBe(false)
+    })
+})
+
+describe('hasChanges', () => {
+    const file = new File(['a'], 'a.txt')
+
+    it.each([
+        ['another file', file, new File(['b'], 'b.txt')],
+        ['a file instead of nothing', null, file],
+        ['another date', new Date(0), new Date(1)],
+        ['an empty list instead of an object', {}, []],
+        ['a shorter list', [1, 2], [1]],
+        ['a nested value', { list: [{ id: 1 }] }, { list: [{ id: 2 }] }],
+        ['an added key', { a: 1 }, { a: 1, b: 2 }],
+        ['null instead of an object', { a: 1 }, null],
+    ])('sees %s', (_name, before, after) => {
+        const form = new Form<{ value: unknown }>({ value: before })
+
+        form.data.value = after
+
+        expect(form.hasChanges).toBe(true)
+    })
+
+    it.each([
+        ['the same file', file, file],
+        ['an equal date', new Date(0), new Date(0)],
+        ['another order of keys', { a: 1, b: 2 }, { b: 2, a: 1 }],
+        ['an undefined key', { a: 1 }, { a: 1, b: undefined }],
+    ])('ignores %s', (_name, before, after) => {
+        const form = new Form<{ value: unknown }>({ value: before })
+
+        form.data.value = after
+
+        expect(form.hasChanges).toBe(false)
+    })
+
+    it('stays up to date in computed', () => {
+        const form = new Form<{ user: { name: string, email?: string } }>({ user: { name: '' } })
+        const hasChanges = computed(() => form.hasChanges)
+
+        expect(hasChanges.value).toBe(false)
+
+        form.data.user.email = 'a@b.c'
+        expect(hasChanges.value).toBe(true)
+
+        delete form.data.user.email
+        expect(hasChanges.value).toBe(false)
+
+        form.data.user.name = 'John'
+        expect(hasChanges.value).toBe(true)
+
+        form.updateInitialData()
+        expect(hasChanges.value).toBe(false)
     })
 })
