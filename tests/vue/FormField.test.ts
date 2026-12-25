@@ -44,7 +44,7 @@ describe('FormField', () => {
     })
 
     it('retrieves errors correctly when present', () => {
-        form.errors.add({ 'user.name': ['Name is required']})
+        form.errors.add({ 'user.name': ['Name is required'] })
 
         expect(field.errors).toEqual(['Name is required'])
         expect(field.error).toBe('Name is required')

@@ -1,7 +1,7 @@
 import type { ValidationMessage, ValidationRule, ValidationRulesSet } from '~/types/validation'
 import type { ErrorsObject } from '~/lib/Errors'
 
-export function isNestedRules(rules: ValidationRulesSet[keyof ValidationRulesSet]): rules is {[field: string]: ValidationRulesSet } {
+export function isNestedRules(rules: ValidationRulesSet[keyof ValidationRulesSet]): rules is { [field: string]: ValidationRulesSet } {
     return typeof rules === 'object' && !Array.isArray(rules)
 }
 

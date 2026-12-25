@@ -41,7 +41,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@escral/lint": "^3.0.2",
+        "@escral/lint": "^3.0.3",
         "@escral/tsconfig": "^1.0.0",
         "@escral/versioning": "^2.0.0",
         "@types/node": "^22.20.8",

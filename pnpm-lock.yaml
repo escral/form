@@ -217,8 +217,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@escral/lint':
-        specifier: ^3.0.2
-        version: 3.0.2(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0))(vue@3.5.48(typescript@6.0.3))
+        specifier: ^3.0.3
+        version: 3.0.3(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0))(vue@3.5.48(typescript@6.0.3))
       '@escral/tsconfig':
         specifier: ^1.0.0
         version: 1.0.0
@@ -266,8 +266,8 @@ packages:
   '@cacheable/utils@2.5.2':
     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
 
-  '@escral/lint@3.0.2':
-    resolution: {integrity: sha512-8RVdAFvx6/8IjIiF4syLUnD00oe4mPjdy5amun0KBDVC2JUwkfc6cdhp4P85sLZzyLemkHNy70dBJGNPzgagLA==}
+  '@escral/lint@3.0.3':
+    resolution: {integrity: sha512-oE+4cYKLcDXJjbqNm12+YiZs7palK33uE1Eax3LsNdgxOyMSHwYKLD9Mr3Y8ajte77xsxaRmi0Mxjad+jhqeAQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -1484,7 +1484,7 @@ snapshots:
       hashery: 3.0.6
       keyv: 5.6.0
 
-  '@escral/lint@3.0.2(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0))(vue@3.5.48(typescript@6.0.3))':
+  '@escral/lint@3.0.3(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@stylistic/eslint-plugin': 5.10.0(eslint@10.17.0)
       '@vue/eslint-config-typescript': 14.9.0(eslint-plugin-vue@10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0))(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0)))(eslint@10.17.0)(typescript@6.0.3)

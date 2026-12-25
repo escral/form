@@ -77,7 +77,7 @@ describe('Errors Class', () => {
     it('should check if any errors exist', () => {
         expect(errors.any()).toBe(false)
 
-        errors.record({ field1: ['Error 1']})
+        errors.record({ field1: ['Error 1'] })
 
         expect(errors.any()).toBe(true)
     })
@@ -94,8 +94,8 @@ describe('Errors Class', () => {
     })
 
     it('should add new errors without removing existing ones', () => {
-        errors.record({ field1: ['Error 1']})
-        errors.add({ field2: ['Error 2']})
+        errors.record({ field1: ['Error 1'] })
+        errors.add({ field2: ['Error 2'] })
 
         expect(errors.all()).toEqual({
             field1: ['Error 1'],
@@ -104,14 +104,14 @@ describe('Errors Class', () => {
     })
 
     it('should not duplicate errors when adding', () => {
-        errors.record({ field1: ['Error 1']})
-        errors.add({ field1: ['Error 1', 'Error 2']})
+        errors.record({ field1: ['Error 1'] })
+        errors.add({ field1: ['Error 1', 'Error 2'] })
 
         expect(errors.get('field1')).toEqual(['Error 1', 'Error 2'])
     })
 
     it('should clear all errors', () => {
-        errors.record({ field1: ['Error 1'], field2: ['Error 2']})
+        errors.record({ field1: ['Error 1'], field2: ['Error 2'] })
 
         errors.clear()
 
@@ -119,11 +119,11 @@ describe('Errors Class', () => {
     })
 
     it('should clear errors for a specific field', () => {
-        errors.record({ field1: ['Error 1'], field2: ['Error 2']})
+        errors.record({ field1: ['Error 1'], field2: ['Error 2'] })
 
         errors.clear('field1')
 
-        expect(errors.all()).toEqual({ field2: ['Error 2']})
+        expect(errors.all()).toEqual({ field2: ['Error 2'] })
     })
 
     it('should slice errors for a namespace', () => {
@@ -136,6 +136,6 @@ describe('Errors Class', () => {
         errors.record(inputErrors)
 
         const sliced = errors.slice('user')
-        expect(sliced.all()).toEqual({ name: ['Required'], email: ['Invalid']})
+        expect(sliced.all()).toEqual({ name: ['Required'], email: ['Invalid'] })
     })
 })

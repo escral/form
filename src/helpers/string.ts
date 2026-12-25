@@ -38,7 +38,7 @@ export function capitalize(str: string): string {
     return trimmed[0].toUpperCase() + trimmed.substring(1)
 }
 
-export function templateString(template: string, replacements: {[key: string]: string } | undefined = undefined): string {
+export function templateString(template: string, replacements: { [key: string]: string } | undefined = undefined): string {
     if (!replacements) {
         return template
     }

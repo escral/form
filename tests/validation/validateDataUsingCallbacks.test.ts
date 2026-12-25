@@ -87,7 +87,7 @@ describe('validateDataUsingCallbacks', () => {
         }
 
         try {
-            validateDataUsingCallbacks({ users: [{ name: '' }, { name: 'Alice' }]}, validationRules)
+            validateDataUsingCallbacks({ users: [{ name: '' }, { name: 'Alice' }] }, validationRules)
             expect.fail('Should have thrown ValidationError')
         } catch (error: unknown) {
             expect(error).toBeInstanceOf(ValidationError)
