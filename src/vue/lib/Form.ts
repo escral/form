@@ -3,6 +3,7 @@ import Errors from '~/lib/Errors'
 import { isEqual, updateProps } from '~/helpers/object'
 import type { AnyObject, PropsPathSimple } from '~/types/utils'
 import { getObjectProp } from '~/utils/object'
+import { cloneRaw } from '~/vue/lib/cloneRaw'
 import { isRecordableErrorsObject } from '~/utils/validation'
 import {
     reactive,
@@ -10,7 +11,6 @@ import {
     ref,
     type ShallowRef,
     shallowRef,
-    toRaw,
 } from 'vue'
 
 type UseSubmitOptions = {
@@ -71,10 +71,8 @@ export default class Form<
         initialData: TData,
         private validationFn?: ValidationFn<TValidatedData> | undefined,
     ) {
-        const rawInitialData: any = toRaw(initialData)
-
-        this.data = reactive(structuredClone(rawInitialData))
-        this.initialData = structuredClone(rawInitialData)
+        this.data = reactive(cloneRaw(initialData)) as TData
+        this.initialData = cloneRaw(initialData)
     }
 
     // Initial data
@@ -86,7 +84,7 @@ export default class Form<
      * If no data is provided, the current data will be used.
      */
     public updateInitialData(newData?: TData): void {
-        this.initialData = structuredClone(toRaw(newData ?? this.data)) as TData
+        this.initialData = cloneRaw(newData ?? this.data) as TData
 
         this.initialDataChangeCount.value++
 

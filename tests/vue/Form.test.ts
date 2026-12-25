@@ -6,6 +6,7 @@ import {
     beforeEach,
 } from 'vitest'
 
+import { isReactive, reactive, ref } from 'vue'
 import Form from '~/vue/lib/Form'
 import ValidationError from '~/error/ValidationError'
 import Errors from '~/lib/Errors'
@@ -216,5 +217,39 @@ describe('Validation', () => {
 
         expect(form.validateField('user')).toBe(true)
         expect(form.errors.any()).toBe(false)
+    })
+})
+
+describe('Copying data', () => {
+    it('takes initial data with reactive objects inside', () => {
+        const items = ref([{ id: 1, tags: reactive(['a']) }])
+        const form = new Form({ items: items.value, nested: { items: items.value } })
+
+        expect(form.initialData).toEqual({
+            items: [{ id: 1, tags: ['a'] }],
+            nested: { items: [{ id: 1, tags: ['a'] }] },
+        })
+        expect(isReactive(form.initialData.nested.items)).toBe(false)
+
+        form.data.items[0].id = 2
+
+        expect(items.value[0].id).toBe(1)
+        expect(form.initialData.items[0].id).toBe(1)
+    })
+
+    it('takes reactive objects in new initial data', () => {
+        const form = new Form<{ items: { id: number }[] }>({ items: [] })
+
+        form.updateInitialData({ items: reactive([{ id: 1 }]) })
+
+        expect(form.initialData).toEqual({ items: [{ id: 1 }] })
+    })
+
+    it('keeps dates and files', () => {
+        const form = new Form({ date: new Date(0), file: new File(['a'], 'a.txt') })
+
+        expect(form.initialData.date).toEqual(new Date(0))
+        expect(form.initialData.file).toBeInstanceOf(File)
+        expect(form.initialData.file.name).toBe('a.txt')
     })
 })
