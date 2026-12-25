@@ -1,6 +1,6 @@
 import ValidationError from '~/error/ValidationError'
-import Errors from '~/lib/Errors'
-import { isEqual, updateProps } from '~/helpers/object'
+import Errors, { type ErrorsObject } from '~/lib/Errors'
+import { getProp, isEqual, updateProps } from '~/helpers/object'
 import type { AnyObject, PropsPathSimple } from '~/types/utils'
 import { getObjectProp } from '~/utils/object'
 import { cloneRaw } from '~/vue/lib/cloneRaw'
@@ -11,6 +11,7 @@ import {
     ref,
     type ShallowRef,
     shallowRef,
+    watch,
 } from 'vue'
 
 type UseSubmitOptions = {
@@ -23,8 +24,9 @@ type UseSubmitOptions = {
     /**
      * Called when an error occurs during submission, after error has been parsed and recorded.
      * If it returns false, further error handling is aborted and no error is thrown.
+     * `validationError` is passed when the errors were recorded at the fields.
      */
-    onError?: (e: unknown) => void | false
+    onError?: (e: unknown, validationError?: ValidationError) => void | false
     /**
      * Resets the form upon successful submission.
      * @default false
@@ -73,6 +75,8 @@ export default class Form<
     ) {
         this.data = reactive(cloneRaw(initialData)) as TData
         this.initialData = cloneRaw(initialData)
+
+        this.watchErrors()
     }
 
     // Initial data
@@ -131,14 +135,78 @@ export default class Form<
 
     // Validation
 
-    private runValidationFn(validationFn: ValidationFn<TValidatedData>): TValidatedData {
-        const result = validationFn(this.data)
+    // Errors at any other field came from the server
+    private invalidFields: string[] = []
 
-        if (result instanceof Promise) {
-            throw new Error('Form does not support async validation')
+    private runValidationFn(validationFn: ValidationFn<TValidatedData>): TValidatedData {
+        this.invalidFields = []
+
+        try {
+            const result = validationFn(this.data)
+
+            if (result instanceof Promise) {
+                throw new Error('Form does not support async validation')
+            }
+
+            return result
+        } catch (e: unknown) {
+            if (e instanceof ValidationError) {
+                this.invalidFields = Object.keys(e.errors.all())
+            }
+
+            throw e
+        }
+    }
+
+    private watchErrors(): void {
+        let values = new Map<string, unknown>()
+
+        watch(() => [this.data, this.errors.all()], () => {
+            const formerValues = values
+            values = new Map(Object.keys(this.errors.all()).map(field => [field, cloneRaw(getProp(this.data, field))]))
+
+            if (values.size) {
+                this.refreshErrors(field => formerValues.has(field) && !isEqual(values.get(field), formerValues.get(field)))
+            }
+        }, { deep: true })
+    }
+
+    /**
+     * Updates and removes the errors already shown, without adding new ones.
+     */
+    private refreshErrors(isChanged: (field: string) => boolean): void {
+        const formerInvalidFields = this.invalidFields
+        const found = this.findErrors()
+        const shown = this.errors.all()
+        const refreshed: ErrorsObject = {}
+
+        for (const field of Object.keys(shown)) {
+            if (found.get(field).length) {
+                refreshed[field] = found.get(field)
+            } else if (!formerInvalidFields.includes(field) && !isChanged(field)) {
+                refreshed[field] = shown[field]
+            }
         }
 
-        return result
+        if (!isEqual(refreshed, shown)) {
+            this.errors.record(refreshed)
+        }
+    }
+
+    private findErrors(): Errors {
+        try {
+            if (this.validationFn) {
+                this.runValidationFn(this.validationFn)
+            }
+        } catch (e: unknown) {
+            if (e instanceof ValidationError) {
+                return e.errors
+            }
+
+            throw e
+        }
+
+        return new Errors()
     }
 
     /**
@@ -219,6 +287,7 @@ export default class Form<
     ): (() => Promise<void>) {
         return this.debounce(async () => {
             this.sent.value = false
+            this.error.value = undefined
 
             let validatedData: TValidatedData = this.data as unknown as TValidatedData
 
@@ -241,11 +310,12 @@ export default class Form<
                 this.errors.record(shownErrors)
             }
 
+            this.loading.value = true
+
             try {
                 await resolver(validatedData)
 
                 this.errors.clear()
-                this.error.value = undefined
                 this.sent.value = true
 
                 if (options.resetOnSuccess) {
@@ -265,7 +335,7 @@ export default class Form<
                 }
 
                 if (options.onError) {
-                    const result = options.onError(e)
+                    const result = options.onError(e, parsedError)
 
                     if (result === false) {
                         return
@@ -337,8 +407,6 @@ export default class Form<
             if (this.loading.value) {
                 return
             }
-
-            this.loading.value = true
 
             let result = null
 

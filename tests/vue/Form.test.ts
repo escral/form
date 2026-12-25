@@ -396,3 +396,60 @@ describe('errors of the previous submit', () => {
         })
     })
 })
+
+describe('Form submit state', () => {
+    const invalid = () => new ValidationError(new Errors({ email: 'Invalid' }))
+
+    it('is not loading while the data is invalid', async () => {
+        const form = new Form({ email: '' }, () => {
+            throw invalid()
+        })
+        const seen: boolean[] = []
+        watch(form.loading, loading => seen.push(loading), { flush: 'sync' })
+
+        await form.useSubmit(vi.fn())()
+
+        expect(seen).toEqual([])
+    })
+
+    it('ignores a second submit while the first one is on its way', async () => {
+        const form = new Form({ email: '' })
+        const resolver = vi.fn(() => Promise.resolve())
+        const submit = form.useSubmit(resolver)
+
+        await Promise.all([submit(), submit()])
+
+        expect(resolver).toHaveBeenCalledTimes(1)
+        expect(form.loading.value).toBe(false)
+    })
+
+    it('tells onError whether the errors went to the fields', async () => {
+        const form = new Form({ email: '' })
+        const onError = vi.fn()
+        const response = { data: { errors: { email: 'Taken' } } }
+        const failure = new Error('500')
+
+        await form.useSubmit(() => Promise.reject(response), { silent: true, onError })()
+        await form.useSubmit(() => Promise.reject(failure), { silent: true, onError })()
+
+        expect(onError).toHaveBeenNthCalledWith(1, response, expect.any(ValidationError))
+        expect(onError).toHaveBeenNthCalledWith(2, failure, undefined)
+    })
+
+    it('forgets the former failure when it is submitted again', async () => {
+        let isValid = true
+        const form = new Form({ email: '' }, () => {
+            if (!isValid) {
+                throw invalid()
+            }
+        })
+        const submit = form.useSubmit(() => Promise.reject(new Error('500')), { silent: true })
+
+        await submit()
+        expect(form.error.value).toBeInstanceOf(Error)
+
+        isValid = false
+        await submit()
+        expect(form.error.value).toBeUndefined()
+    })
+})

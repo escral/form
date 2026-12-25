@@ -20,5 +20,10 @@ export function cloneRaw<T>(value: T): T {
         return raw as T
     }
 
-    return structuredClone(raw) as T
+    try {
+        return structuredClone(raw) as T
+    } catch {
+        // Functions, DOM elements
+        return raw as T
+    }
 }
