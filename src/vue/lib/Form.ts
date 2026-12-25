@@ -47,9 +47,6 @@ type UseSubmitOptions = {
     errorParser?: (error: unknown) => ValidationError | undefined
 }
 
-/**
- * Returns validated data or throws a `ValidationError`. Must be synchronous.
- */
 export type ValidationFn<TValidatedData> = (data: unknown) => TValidatedData
 
 /**
@@ -136,11 +133,8 @@ export default class Form<
     private runValidationFn(validationFn: ValidationFn<TValidatedData>): TValidatedData {
         const result = validationFn(this.data)
 
-        // An unawaited promise would count as valid data and let the form be submitted
         if (result instanceof Promise) {
-            result.catch(() => undefined)
-
-            throw new Error('Form does not support async validation. Check it on the server and return the errors from the submit handler.')
+            throw new Error('Form does not support async validation')
         }
 
         return result

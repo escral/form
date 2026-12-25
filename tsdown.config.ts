@@ -1,8 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-    // One build for all entries: they share chunks, so `Errors` and `ValidationError`
-    // stay the same classes for `instanceof` whichever entry they are imported from.
+    // Built together so that all entries share the same `Errors` and `ValidationError` classes
     entry: {
         index: 'src/index.ts',
         'vue/index': 'src/vue/index.ts',

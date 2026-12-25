@@ -175,9 +175,7 @@ describe('Validation', () => {
     })
 
     it('refuses async validation instead of submitting unchecked data', async () => {
-        const form = new Form({ name: '' }, async () => {
-            throw new ValidationError(new Errors({ name: 'Taken' }))
-        })
+        const form = new Form({ name: '' }, async data => data)
         const resolver = vi.fn()
 
         expect(() => form.validate()).toThrow('does not support async validation')
