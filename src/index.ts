@@ -8,6 +8,10 @@ export { default as ValidationError } from '~/error/ValidationError'
 export { useCallbacksFormValidation } from '~/validation/useCallbacksFormValidation'
 export { validateDataUsingCallbacks } from '~/validation/validateDataUsingCallbacks'
 
+// Schema validation
+export { useSchemaValidation } from '~/schema/useSchemaValidation'
+export { validateDataUsingSchema, validateDataUsingSchemaAsync } from '~/schema/validateDataUsingSchema'
+
 // Types
 export type { AnyObject, PropsPathSimple, PropType } from '~/types/utils'
 export type { ValidationRule, ValidationRulesSet, ValidationMessage } from '~/types/validation'

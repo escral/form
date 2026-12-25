@@ -6,7 +6,6 @@ A set of tools to help building forms.
 
 - [ ] Write readme
 - [ ] Get rid of zod/mini dependency
-- [ ] Valibot integration
 - Callback validation
     - [ ] Predefined validation rules
     - [ ] Async rules
