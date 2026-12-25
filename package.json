@@ -1,7 +1,7 @@
 {
     "name": "@escral/form",
     "description": "Form state, validation and errors for the client and the server",
-    "version": "0.3.2",
+    "version": "1.0.0",
     "license": "MIT",
     "type": "module",
     "main": "./dist/index.js",
