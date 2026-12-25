@@ -22,15 +22,7 @@ export default class Errors<TFields extends string = string> {
      * Determine if any errors exists for the given field or object.
      */
     public has(field: TFields): boolean {
-        let hasError = field in this.errors
-
-        if (!hasError) {
-            const errors = Object.keys(this.errors).filter(e => e.startsWith(`${field}.`) || e.startsWith(`${field}[`))
-
-            hasError = errors.length > 0
-        }
-
-        return hasError
+        return this.keysWithin(field).length > 0
     }
 
     public first(field?: TFields): string | undefined {
@@ -118,9 +110,19 @@ export default class Errors<TFields extends string = string> {
             return
         }
 
-        Object.keys(this.errors)
-            .filter(e => e === field || e.startsWith(`${field}.`) || e.startsWith(`${field}[`))
-            .forEach(e => delete this.errors[e])
+        this.keysWithin(field).forEach(e => delete this.errors[e])
+    }
+
+    /**
+     * Get the errors of a field and the fields inside it.
+     */
+    public only(field: string): Errors<TFields> {
+        return new Errors(Object.fromEntries(this.keysWithin(field).map(key => [key, this.errors[key]])))
+    }
+
+    private keysWithin(field: string): string[] {
+        return Object.keys(this.errors)
+            .filter(key => key === field || key.startsWith(`${field}.`) || key.startsWith(`${field}[`))
     }
 
     public slice(namespace: string): Errors<TFields> {

@@ -138,4 +138,19 @@ describe('Errors Class', () => {
         const sliced = errors.slice('user')
         expect(sliced.all()).toEqual({ name: ['Required'], email: ['Invalid'] })
     })
+
+    it('should pick errors of a field and the fields inside it', () => {
+        errors.record({
+            user: ['Invalid'],
+            'user.name': ['Required'],
+            'user[0]': ['Required'],
+            userType: ['Required'],
+        })
+
+        expect(errors.only('user').all()).toEqual({
+            user: ['Invalid'],
+            'user.name': ['Required'],
+            'user[0]': ['Required'],
+        })
+    })
 })

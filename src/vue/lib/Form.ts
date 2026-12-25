@@ -163,18 +163,12 @@ export default class Form<
             return true
         } catch (e: unknown) {
             if (e instanceof ValidationError) {
-                const fieldErrors = e.errors.get(field)
+                const fieldErrors = e.errors.only(field)
 
-                if (fieldErrors.length) {
-                    this.errors.clear(field)
-                    this.errors.add({ [field]: fieldErrors })
+                this.errors.clear(field)
+                this.errors.add(fieldErrors.all())
 
-                    return false
-                } else {
-                    this.errors.clear(field)
-
-                    return true
-                }
+                return !fieldErrors.any()
             } else {
                 throw e
             }

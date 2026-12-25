@@ -195,4 +195,26 @@ describe('Validation', () => {
 
         expect(form.errors.get('email')).toEqual(['Taken'])
     })
+
+    it('validates a field together with the fields inside it', () => {
+        const required = (value: any) => (value ? undefined : 'Required')
+
+        const form = new Form(
+            { user: { name: '', email: '' }, userType: '' },
+            useCallbacksFormValidation({ user: { name: required, email: required }, userType: required }),
+        )
+
+        expect(form.validateField('user')).toBe(false)
+        expect(form.errors.all()).toEqual({ 'user.name': ['Required'], 'user.email': ['Required'] })
+
+        form.data.user.name = 'John'
+
+        expect(form.validateField('user')).toBe(false)
+        expect(form.errors.all()).toEqual({ 'user.email': ['Required'] })
+
+        form.data.user.email = 'john@example.com'
+
+        expect(form.validateField('user')).toBe(true)
+        expect(form.errors.any()).toBe(false)
+    })
 })
