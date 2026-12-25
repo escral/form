@@ -252,4 +252,24 @@ describe('Copying data', () => {
         expect(form.initialData.file).toBeInstanceOf(File)
         expect(form.initialData.file.name).toBe('a.txt')
     })
+
+    it('does not change the object given to updateData', () => {
+        const form = new Form({ user: { name: '' } })
+        const loaded = { user: { name: 'John' } }
+
+        form.updateData(loaded)
+        form.data.user.name = 'Jane'
+
+        expect(loaded.user.name).toBe('John')
+    })
+
+    it('removes added keys on reset', () => {
+        const form = new Form<Record<string, unknown>>({ name: '' })
+
+        form.updateData({ name: 'John', comment: 'Hi' })
+        form.reset()
+
+        expect(form.data).toEqual({ name: '' })
+        expect(form.hasChanges).toBe(false)
+    })
 })

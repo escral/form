@@ -99,17 +99,20 @@ export default class Form<
      * Update the data in the object with new values.
      */
     public updateData(newData: Partial<TData>): void {
-        updateProps(this.data, newData)
+        updateProps(this.data, cloneRaw(newData))
     }
 
     /**
      * Resets the form to its initial state.
      */
     public reset(): void {
-        Object.keys(this.initialData).forEach(key => {
-            // @ts-ignore
-            this.data[key] = structuredClone(this.initialData?.[key])
-        })
+        for (const key of Object.keys(this.data)) {
+            if (!(key in this.initialData)) {
+                delete this.data[key]
+            }
+        }
+
+        this.updateData(this.initialData)
 
         this.errors.clear()
     }
