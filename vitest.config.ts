@@ -5,8 +5,8 @@ export default defineConfig({
     resolve: {
         extensions: ['.ts'],
         alias: {
-            '~tests': path.resolve(__dirname, './tests'),
             '~': path.resolve(__dirname, './src'),
+            '~tests': path.resolve(__dirname, './tests'),
         },
     },
 })

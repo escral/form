@@ -7,7 +7,7 @@ type FormFieldsView<TData extends AnyObject, TPath extends PropsPathSimple<TData
     PropType<TData, TPath> extends Array<any>
         ? FormField<PropType<TData, TPath>[0]>[]
         : PropType<TData, TPath> extends Record<string, unknown>
-            ? { [K in keyof PropType<TData, TPath>]: FormField<PropType<TData, TPath>[K]> }
+            ? {[K in keyof PropType<TData, TPath>]: FormField<PropType<TData, TPath>[K]> }
             : FormField<PropType<TData, TPath>>
 
 export function useFormFields<

@@ -7,7 +7,8 @@ import {
 } from 'vitest'
 
 import Form from '~/vue/lib/Form'
-import { Errors, ValidationError } from '@escral/form'
+import ValidationError from '~/error/ValidationError'
+import Errors from '~/lib/Errors'
 
 type TestData = {
     name: string

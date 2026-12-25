@@ -1,12 +1,12 @@
 {
     "extends": "@escral/tsconfig/lib",
     "compilerOptions": {
+        "types": [
+            "node"
+        ],
         "paths": {
             "~/*": [
                 "./src/*"
-            ],
-            "@escral/form": [
-                "./src/index"
             ]
         }
     },

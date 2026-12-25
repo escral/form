@@ -1,6 +1,10 @@
-onlyBuiltDependencies:
-    - esbuild
-    - yorkie
+allowBuilds:
+    esbuild: true
+    lefthook: false
+
+permissions:
+  tsdown:
+    skills: false
 
 publicHoistPattern:
     - eslint

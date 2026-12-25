@@ -1,5 +1,6 @@
 {
     "name": "@escral/form",
+    "description": "Form state, validation and errors for the client and the server",
     "version": "0.3.2",
     "license": "MIT",
     "type": "module",
@@ -7,51 +8,50 @@
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.js"
-        },
-        "./zod": {
-            "types": "./dist/zod/index.d.ts",
-            "import": "./dist/zod/index.js"
-        },
-        "./vue": {
-            "types": "./dist/vue/index.d.ts",
-            "import": "./dist/vue/index.js"
-        },
+        ".": "./dist/index.js",
+        "./vue": "./dist/vue/index.js",
+        "./zod": "./dist/zod/index.js",
         "./package.json": "./package.json"
     },
     "author": "Alexander Topalo <topaloalexander@gmail.com>",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/escral/form.git"
+    },
     "files": [
         "dist"
     ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
-        "release": "pnpm typecheck && pnpm build && pnpm new-version -s && npm publish --access public",
+        "release": "pnpm typecheck && pnpm test run && pnpm build && new-version && pnpm publish",
         "build": "tsdown",
         "dev": "tsdown --watch",
+        "lint": "eslint",
         "test": "vitest",
         "test:types": "vitest --typecheck.only",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "prepare": "lint-hooks"
     },
     "peerDependencies": {
         "vue": "^3.5.0"
     },
     "dependencies": {
-        "zod": "^4.1"
+        "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@escral/lint": "^2.0",
-        "@escral/tsconfig": "^0.3.0",
-        "@escral/versioning": "^1.5",
-        "@types/node": "^22.10",
-        "tsdown": "^0.15.9",
-        "typescript": "^5.9.3",
-        "vitest": "^4.0.1",
-        "vue": "^3.5.25",
-        "zod": "^4.1.13"
+        "@escral/lint": "^3.0.2",
+        "@escral/tsconfig": "^1.0.0",
+        "@escral/versioning": "^2.0.0",
+        "@types/node": "^22.20.8",
+        "tsdown": "^0.23.12",
+        "typescript": "^6.0.3",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.48"
     },
     "engines": {
-        "node": ">=18.0"
+        "node": ">=22.12"
     },
-    "packageManager": "pnpm@10.19.0"
+    "packageManager": "pnpm@12.23.0"
 }

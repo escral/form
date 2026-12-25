@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { ValidationError } from '@escral/form'
+import ValidationError from '~/error/ValidationError'
 import { zodErrorToFormErrors } from '~/zod/zodErrorToFormErrors'
 
 /**

@@ -1,4 +1,5 @@
-import { Errors, ValidationError } from '@escral/form'
+import ValidationError from '~/error/ValidationError'
+import Errors from '~/lib/Errors'
 import { isEqual, updateProps } from '~/helpers/object'
 import type { AnyObject } from '~/types/utils'
 import { getObjectProp } from '~/utils/object'

@@ -1,5 +1,5 @@
-export type ErrorsObject<TFields extends string = string> = { [field in TFields]: string[] }
-export type UnparsedErrorsObject = { [field: string]: UnparsedErrorsObject | UnparsedErrorsObject[] | string | string[] }
+export type ErrorsObject<TFields extends string = string> = {[field in TFields]: string[] }
+export type UnparsedErrorsObject = {[field: string]: UnparsedErrorsObject | UnparsedErrorsObject[] | string | string[] }
 
 export default class Errors<TFields extends string = string> {
     protected errors: ErrorsObject = {}

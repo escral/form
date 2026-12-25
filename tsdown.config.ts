@@ -1,24 +1,14 @@
 import { defineConfig } from 'tsdown'
 
-export default defineConfig([
-    {
-        entry: ['src/index.ts'],
-        format: ['esm'],
-        dts: true,
-        clean: true,
+export default defineConfig({
+    // One build for all entries: they share chunks, so `Errors` and `ValidationError`
+    // stay the same classes for `instanceof` whichever entry they are imported from.
+    entry: {
+        index: 'src/index.ts',
+        'vue/index': 'src/vue/index.ts',
+        'zod/index': 'src/zod/index.ts',
     },
-    {
-        entry: ['src/zod/index.ts'],
-        format: ['esm'],
-        dts: true,
-        outDir: 'dist/zod',
-        external: ['zod', '@escral/form'],
-    },
-    {
-        entry: ['src/vue/index.ts'],
-        format: ['esm'],
-        dts: true,
-        outDir: 'dist/vue',
-        external: ['vue', 'zod/mini', '@escral/form'],
-    },
-])
+    format: 'esm',
+    dts: true,
+    fixedExtension: false,
+}) as any
