@@ -1,4 +1,5 @@
 import { toRaw } from 'vue'
+import { isPlainObject } from '~/helpers/object'
 
 /**
  * `structuredClone` that accepts reactive objects at any depth.
@@ -20,8 +21,4 @@ export function cloneRaw<T>(value: T): T {
     }
 
     return structuredClone(raw) as T
-}
-
-function isPlainObject(value: unknown): value is object {
-    return typeof value === 'object' && value !== null && [Object.prototype, null].includes(Object.getPrototypeOf(value))
 }

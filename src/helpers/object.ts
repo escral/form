@@ -65,3 +65,7 @@ export function isEqual(a: unknown, b: unknown): boolean {
 function isObject(value: unknown): value is AnyObject {
     return typeof value === 'object' && value !== null
 }
+
+export function isPlainObject(value: unknown): value is AnyObject {
+    return isObject(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value))
+}
