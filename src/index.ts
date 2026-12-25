@@ -13,6 +13,7 @@ export { useSchemaValidation } from '~/schema/useSchemaValidation'
 export { validateDataUsingSchema, validateDataUsingSchemaAsync } from '~/schema/validateDataUsingSchema'
 
 // Types
+export type { StandardSchemaV1 } from '@standard-schema/spec'
 export type { AnyObject, PropsPathSimple, PropType } from '~/types/utils'
 export type { ValidationRule, ValidationRulesSet, ValidationMessage } from '~/types/validation'
 
